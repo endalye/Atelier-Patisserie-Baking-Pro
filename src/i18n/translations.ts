@@ -875,7 +875,7 @@ export const UI_TRANSLATIONS = {
     kitchenButton: 'ኩሽና',
     signOut: 'ውጣ',
     signOutTitle: 'ከመለያ ውጣ',
-    signInWithGoogle: 'በGoogle ይግቡ',
+    signInWithGoogle: 'በጉግል (Google) ይግቡ',
     signIn: 'ግባ',
     printPdf: 'አትም / PDF',
     lightMode: 'ብርሃን',
@@ -915,7 +915,7 @@ export const UI_TRANSLATIONS = {
     operationLabel: 'ተግባር',
     unknownPath: 'ያልታወቀ',
     unableToLoadProfile: 'የኩሽና መገለጫን መጫን አልተቻለም።',
-    googleSignInFailed: 'በGoogle መግባት አልተሳካም።',
+    googleSignInFailed: 'በጉግል (Google) መግባት አልተሳካም።',
 
     // Overview Dashboard
     heroEyebrow: 'ሙሉ ሙያዊ የኩሽና እትም · ሜትሪክ · °C · USD ($) · {kitchen}',
@@ -1005,7 +1005,7 @@ export const UI_TRANSLATIONS = {
     actSensory: 'ጥራት ({count})',
     manageAllLogs: 'ሁሉንም መዝገቦች አስተዳድር',
     cloudSyncReadyTitle: 'የክላውድ ኩሽና ማመሳሰል ዝግጁ ነው',
-    cloudSyncReadyDesc: 'ቀጥተኛ የምርት ባቾችን ለማስቀመጥ፣ የፈረቃ ሁኔታዎችን ለማዘመን እና የHACCP ሙቀት እና የጥራት ግምገማዎችን ለመመዝገብ በGoogle ይግቡ።',
+    cloudSyncReadyDesc: 'ቀጥተኛ የምርት ባቾችን ለማስቀመጥ፣ የፈረቃ ሁኔታዎችን ለማዘመን እና የHACCP ሙቀትና የጥራት ግምገማዎችን ለመመዝገብ በጉግል (Google) ይግቡ።',
     noLogsTimeframeTitle: 'ለዚህ የጊዜ ክልል የተመዘገበ መረጃ የለም',
     noLogsTimeframeDesc: 'የመጀመሪያ የፈረቃ መዝገብዎን ለመመዝገብ ከላይ ያሉትን ፈጣን መመዝገቢያ አዝራሮች (+ ባች፣ + ሙቀት፣ + ጥራት) ይጠቀሙ።',
     formulaRef: 'ቀመር #{number}',
@@ -1059,7 +1059,7 @@ export const UI_TRANSLATIONS = {
     allManualSections: 'ሁሉም የመመሪያ ማውጫ ክፍሎች',
     sortRecipeAria: 'የአዘገጃጀት ዝርዝርን ደርድር',
     sortByNumber: 'ቅደም ተከተል: #1 → #{count}',
-    sortAlpha: 'ፊደል: A → Z',
+    sortAlpha: 'ፊደል: ሀ → ፐ (A → Z)',
     savedFavoritesBtn: 'የተቀመጡ ተወዳጆች',
     resetBtn: 'ዳግም አስጀምር',
     allCategoriesTab: 'ሁሉም ምድቦች ({count})',
@@ -1104,7 +1104,7 @@ export const UI_TRANSLATIONS = {
     benchNotesPlaceholder: 'የምድጃ ሙቀት ማስተካከያዎችን፣ የዱቄት ውሃ መሳብ % ወይም ትክክለኛውን ምርት ይመዝግቡ...',
     saveNoteCloud: 'ማስታወሻውን በክላውድ አስቀምጥ',
     noNotesLogged: 'ለዚህ አዘገጃጀት እስካሁን የኩሽና ማስተካከያዎች አልተመዘገቡም።',
-    signInForNotes: 'የምድጃ ማስታወሻዎችን እና ተወዳጅ አዘገጃጀቶችን ለማስቀመጥ በGoogle ይግቡ።',
+    signInForNotes: 'የምድጃ ማስታወሻዎችን እና ተወዳጅ አዘገጃጀቶችን ለማስቀመጥ በጉግል (Google) ይግቡ።',
 
     // Appendix C Modal
     appendixCTitle: 'አባሪ C — አዲስ መደበኛ አዘገጃጀት',
@@ -1140,10 +1140,10 @@ export const UI_TRANSLATIONS = {
 
     // ProductionSafetyWorkspace
     opsSignedOutTitle: 'የኩሽና ሥራዎች እና የHACCP ተገዢነት መዝገቦች',
-    opsSignedOutDesc: 'ዕለታዊ የምርት መርሐግብሮችን (አባሪ A)፣ የመሣሪያ ሙቀት መዝገቦችን (አባሪ B) እና የስሜት ህዋሳት ጥራት መመዘኛዎችን (አባሪ D) በግል ኩሽናዎ ውስጥ ለመፍጠር እና ለመከታተል በGoogle መለያዎ ይግቡ።',
-    opsSignInUnlock: 'የክላውድ መዝገቦችን ለመክፈት በGoogle ይግቡ',
+    opsSignedOutDesc: 'ዕለታዊ የምርት መርሐግብሮችን (አባሪ A)፣ የመሣሪያ ሙቀት መዝገቦችን (አባሪ B) እና የስሜት ህዋሳት ጥራት መመዘኛዎችን (አባሪ D) በግል ኩሽናዎ ውስጥ ለመፍጠር እና ለመከታተል በጉግል (Google) መለያዎ ይግቡ።',
+    opsSignInUnlock: 'የክላውድ መዝገቦችን ለመክፈት በጉግል (Google) ይግቡ',
     opsTitle: 'የምርት፣ የHACCP እና የጥራት ቁጥጥር መዝገቦች',
-    opsSubtitle: 'ከሥልጠና መመሪያው አባሪ A፣ B እና Dን የሚተገብሩ በክላውድ የተመሳሰሉ የኩሽና መዝገቦች።',
+    opsSubtitle: 'ከሥልጠና መመሪያው አባሪዎች (Appendices A, B & D) የሚተገብሩ በክላውድ የተመሳሰሉ የኩሽና መዝገቦች።',
     tabProduction: 'ምርት ({count})',
     tabTemperature: 'ሙቀቶች ({count})',
     tabSensory: 'የጥራት ግምገማ ({count})',
@@ -1214,8 +1214,8 @@ export const UI_TRANSLATIONS = {
     zoneFrozen: 'ፍሪዘር (≤ −18 °C)',
     zoneChocolate: 'የቸኮሌት ክፍል (15–18 °C)',
     zoneAmbient: 'ደረቅ ዕቃዎች መጋዘን (15–20 °C)',
-    zoneProofer: 'ማሳደጊያ ካቢኔት / Proofer (24–30 °C)',
-    zoneOven: 'ምድጃ / Oven (140–500 °C)',
+    zoneProofer: 'ማሳደጊያ ካቢኔት (Proofer 24–30 °C)',
+    zoneOven: 'ምድጃ (Oven 140–500 °C)',
     zoneShortChilled: 'ቀዝቃዛ',
     zoneShortFrozen: 'ፍሪዘር',
     zoneShortChocolate: 'ቸኮሌት',
@@ -1418,13 +1418,13 @@ export const SUGAR_STAGES_LOCALIZED = {
     { stage: 'الكراميل', temp: '160–180 °م', use: 'صلصة الكراميل، كريم كراميل، البرالين' },
   ],
   am: [
-    { stage: 'ክር (Thread)', temp: '110–112 °C', use: 'ሽሮፕ፣ የባክላቫ መቀቢያ፣ የፍራፍሬ ማርማላታ' },
-    { stage: 'ለስላሳ ኳስ (Soft Ball)', temp: '112–116 °C', use: 'ቫኒላ ፋጅ፣ ፎንዳንት፣ የቅቤ ክሬም መሠረቶች' },
-    { stage: 'ጠንካራ-ለስላሳ ኳስ (Firm Ball)', temp: '118–120 °C', use: 'ጨዋማ ካራሜል፣ የጣሊያን ሜሪንግ ሽሮፕ' },
-    { stage: 'ጠንካራ ኳስ (Hard Ball)', temp: '121–130 °C', use: 'ማርሽማሎው፣ ኑጋት (Nougat)፣ ዲቪኒቲ' },
-    { stage: 'ለስላሳ ስንጥቅ (Soft Crack)', temp: '132–143 °C', use: 'ታፊ (Taffy)፣ ባተርስኮች' },
-    { stage: 'ጠንካራ ስንጥቅ (Hard Crack)', temp: '146–155 °C', use: 'የኦቾሎኒ ብሪትል፣ የተፈተለ ስኳር፣ ሎሊፖፕ' },
-    { stage: 'ካራሜል (Caramel)', temp: '160–180 °C', use: 'የካራሜል ሶስ፣ ክሬም ካራሜል፣ ፕራሊን' },
+    { stage: 'ክር (Thread)', temp: '110–112 °C', use: 'ሽሮፕ፣ የባክላቫ መቀቢያ (Baklava Glaze)፣ የፍራፍሬ ማርማላታ' },
+    { stage: 'ለስላሳ ኳስ (Soft Ball)', temp: '112–116 °C', use: 'የቫኒላ ፋጅ (Vanilla Fudge)፣ ፎንዳንት (Fondant)፣ የቅቤ ክሬም መሠረቶች' },
+    { stage: 'ጠንካራ-ለስላሳ ኳስ (Firm Ball)', temp: '118–120 °C', use: 'ጨዋማ ካራሜል (Salted Caramels)፣ የጣሊያን ሜሪንግ ሽሮፕ (Italian Meringue Syrup)' },
+    { stage: 'ጠንካራ ኳስ (Hard Ball)', temp: '121–130 °C', use: 'ማርሽማሎው (Marshmallows)፣ ኑጋት (Nougat)፣ ዲቪኒቲ (Divinity)' },
+    { stage: 'ለስላሳ ስንጥቅ (Soft Crack)', temp: '132–143 °C', use: 'ታፊ (Taffy)፣ ባተርስኮች (Butterscotch)' },
+    { stage: 'ጠንካራ ስንጥቅ (Hard Crack)', temp: '146–155 °C', use: 'የኦቾሎኒ ብሪትል (Peanut Brittle)፣ የተፈተለ ስኳር (Spun Sugar)፣ ሎሊፖፕ' },
+    { stage: 'ካራሜል (Caramel)', temp: '160–180 °C', use: 'የካራሜል ሶስ (Caramel Sauce)፣ ክሬም ካራሜል (Crème Caramel)፣ ፕራሊን (Praline)' },
   ],
 };
 
@@ -1440,8 +1440,8 @@ export const CHOCOLATE_CURVES_LOCALIZED = {
     { type: 'شوكولاتة بيضاء كوفيرتير', melt: '42–45 °م', cool: '25–26 °م', work: '28–29 °م', storage: '6–12 شهراً (15–18 °م)' },
   ],
   am: [
-    { type: 'ጥቁር ኩቨርቸር ቸኮሌት (50–70%)', melt: '45–50 °C', cool: '27–28 °C', work: '31–32 °C', storage: '1–2 ዓመት (15–18 °C)' },
-    { type: 'የወተት ኩቨርቸር ቸኮሌት (30–40%)', melt: '45 °C', cool: '26–27 °C', work: '29–30 °C', storage: '6–12 ወራት (15–18 °C)' },
-    { type: 'ነጭ ኩቨርቸር ቸኮሌት', melt: '42–45 °C', cool: '25–26 °C', work: '28–29 °C', storage: '6–12 ወራት (15–18 °C)' },
+    { type: 'ጥቁር ኩቨርቸር ቸኮሌት (Dark Couverture, 50–70%)', melt: '45–50 °C', cool: '27–28 °C', work: '31–32 °C', storage: '1–2 ዓመት (15–18 °C)' },
+    { type: 'የወተት ኩቨርቸር ቸኮሌት (Milk Couverture, 30–40%)', melt: '45 °C', cool: '26–27 °C', work: '29–30 °C', storage: '6–12 ወራት (15–18 °C)' },
+    { type: 'ነጭ ኩቨርቸር ቸኮሌት (White Couverture)', melt: '42–45 °C', cool: '25–26 °C', work: '28–29 °C', storage: '6–12 ወራት (15–18 °C)' },
   ],
 };

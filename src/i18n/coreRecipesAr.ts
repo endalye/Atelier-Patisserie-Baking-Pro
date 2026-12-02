@@ -1,10 +1,13 @@
 import { StandardizedRecipe } from '../data/recipes';
 import { AppLanguage } from './translations';
+import { CORE_RECIPE_DETAILS_AM } from './coreRecipesAm';
 import {
-  CORE_RECIPE_DETAILS_AM,
-  translateQualityStandardToAm,
-  translateRecipeStepToAm,
-} from './coreRecipesAm';
+  translateChefNoteAm,
+  translateEquipmentAm,
+  translateFaultCorrectionAm,
+  translateQualityStandardAm,
+  translateRecipeStepAm,
+} from './expandedRecipesAm';
 import { localizeStorageAm } from './recipesAm';
 
 export interface CoreRecipeArDetail {
@@ -210,15 +213,17 @@ export function localizeRecipeDetail(
     return CORE_RECIPE_DETAILS_AR[recipe.id] || {};
   }
   if (lang === 'am') {
-    if (CORE_RECIPE_DETAILS_AM[recipe.id]) {
-      return CORE_RECIPE_DETAILS_AM[recipe.id];
-    }
+    const core = CORE_RECIPE_DETAILS_AM[recipe.id];
     return {
-      steps: recipe.steps.map(translateRecipeStepToAm),
-      qualityStandard: recipe.qualityStandard
-        ? translateQualityStandardToAm(recipe.qualityStandard)
-        : undefined,
-      storage: localizeStorageAm(recipe.storage),
+      equipment: core?.equipment ?? translateEquipmentAm(recipe.equipment),
+      steps: core?.steps ?? recipe.steps.map(translateRecipeStepAm),
+      qualityStandard:
+        core?.qualityStandard ??
+        (recipe.qualityStandard ? translateQualityStandardAm(recipe.qualityStandard) : undefined),
+      faultCorrection:
+        core?.faultCorrection ?? translateFaultCorrectionAm(recipe.faultCorrection),
+      storage: core?.storage ?? localizeStorageAm(recipe.storage),
+      chefNote: core?.chefNote ?? translateChefNoteAm(recipe.chefNote),
     };
   }
   return {};
