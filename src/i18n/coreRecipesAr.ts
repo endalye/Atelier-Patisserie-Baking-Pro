@@ -9,6 +9,15 @@ import {
   translateRecipeStepAm,
 } from './expandedRecipesAm';
 import { localizeStorageAm } from './recipesAm';
+import {
+  translateChefNoteOm,
+  translateEquipmentOm,
+  translateFaultCorrectionOm,
+  translateQualityStandardOm,
+  translateRecipeStepOm,
+} from './expandedRecipesOm';
+import { localizeStorageOm } from './recipesOm';
+import { getCmpcRecipeDetail } from './cmpcRecipesI18n';
 
 export interface CoreRecipeArDetail {
   equipment?: string;
@@ -209,6 +218,8 @@ export function localizeRecipeDetail(
   recipe: StandardizedRecipe,
   lang: AppLanguage
 ): CoreRecipeArDetail {
+  const cmpcDetail = getCmpcRecipeDetail(recipe, lang);
+  if (cmpcDetail) return cmpcDetail;
   if (lang === 'ar') {
     return CORE_RECIPE_DETAILS_AR[recipe.id] || {};
   }
@@ -224,6 +235,18 @@ export function localizeRecipeDetail(
         core?.faultCorrection ?? translateFaultCorrectionAm(recipe.faultCorrection),
       storage: core?.storage ?? localizeStorageAm(recipe.storage),
       chefNote: core?.chefNote ?? translateChefNoteAm(recipe.chefNote),
+    };
+  }
+  if (lang === 'om') {
+    return {
+      equipment: translateEquipmentOm(recipe.equipment),
+      steps: recipe.steps.map(translateRecipeStepOm),
+      qualityStandard: recipe.qualityStandard
+        ? translateQualityStandardOm(recipe.qualityStandard)
+        : undefined,
+      faultCorrection: translateFaultCorrectionOm(recipe.faultCorrection),
+      storage: localizeStorageOm(recipe.storage),
+      chefNote: translateChefNoteOm(recipe.chefNote),
     };
   }
   return {};

@@ -26,6 +26,7 @@ import { useAuth } from './AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { RECIPE_TITLES_AR, getRecipeTitle } from '../i18n/recipesAr';
 import { RECIPE_TITLES_AM } from '../i18n/recipesAm';
+import { RECIPE_TITLES_OM } from '../i18n/recipesOm';
 
 interface ProductionSafetyWorkspaceProps {
   productionLogs: ProductionLogItem[];
@@ -143,7 +144,8 @@ export function ProductionSafetyWorkspace({
     const byTranslated = STANDARDIZED_RECIPES.find(
       (r) =>
         RECIPE_TITLES_AR[r.id] === stored.trim() ||
-        RECIPE_TITLES_AM[r.id] === stored.trim()
+        RECIPE_TITLES_AM[r.id] === stored.trim() ||
+        RECIPE_TITLES_OM[r.id] === stored.trim()
     );
     if (byTranslated) return getRecipeTitle(byTranslated, lang);
     return stored;

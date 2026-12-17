@@ -7,7 +7,7 @@ import {
   findRecipeByIndexTitle,
 } from '../data/recipes';
 import { useI18n } from '../i18n/I18nContext';
-import { RECIPE_CATEGORY_AM, RECIPE_CATEGORY_AR } from '../i18n/translations';
+import { RECIPE_CATEGORY_AM, RECIPE_CATEGORY_AR, RECIPE_CATEGORY_OM } from '../i18n/translations';
 import { getLocalizedManualPart, getLocalizedTocEntry } from '../i18n/manualAr';
 import {
   getRecipeTitle,
@@ -47,7 +47,9 @@ export function TrainingManualView({ onJumpToRecipes }: TrainingManualViewProps)
       ? RECIPE_CATEGORY_AR[cat] || cat
       : lang === 'am'
         ? RECIPE_CATEGORY_AM[cat] || cat
-        : cat;
+        : lang === 'om'
+          ? RECIPE_CATEGORY_OM[cat] || cat
+          : cat;
 
   return (
     <div className="space-y-6">

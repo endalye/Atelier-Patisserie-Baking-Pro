@@ -30,10 +30,13 @@ import { useI18n } from '../i18n/I18nContext';
 import {
   ALLERGEN_AM,
   ALLERGEN_AR,
+  ALLERGEN_OM,
   MASTER_SECTION_AM,
   MASTER_SECTION_AR,
+  MASTER_SECTION_OM,
   RECIPE_CATEGORY_AM,
   RECIPE_CATEGORY_AR,
+  RECIPE_CATEGORY_OM,
 } from '../i18n/translations';
 import {
   getRecipeSearchBlob,
@@ -171,14 +174,18 @@ export function RecipesExplorer({
       ? RECIPE_CATEGORY_AR[cat] || cat
       : lang === 'am'
         ? RECIPE_CATEGORY_AM[cat] || cat
-        : cat;
+        : lang === 'om'
+          ? RECIPE_CATEGORY_OM[cat] || cat
+          : cat;
 
   const getSectionLabel = (sec: string) =>
     lang === 'ar'
       ? MASTER_SECTION_AR[sec] || sec
       : lang === 'am'
         ? MASTER_SECTION_AM[sec] || sec
-        : sec;
+        : lang === 'om'
+          ? MASTER_SECTION_OM[sec] || sec
+          : sec;
 
   const getAllergenLabel = (allergen: string) => {
     if (lang === 'ar') {
@@ -191,6 +198,13 @@ export function RecipesExplorer({
     if (lang === 'am') {
       if (ALLERGEN_AM[allergen]) return ALLERGEN_AM[allergen];
       const entry = Object.entries(ALLERGEN_AM).find(
+        ([k]) => k.toLowerCase() === allergen.trim().toLowerCase()
+      );
+      return entry ? entry[1] : allergen;
+    }
+    if (lang === 'om') {
+      if (ALLERGEN_OM[allergen]) return ALLERGEN_OM[allergen];
+      const entry = Object.entries(ALLERGEN_OM).find(
         ([k]) => k.toLowerCase() === allergen.trim().toLowerCase()
       );
       return entry ? entry[1] : allergen;
@@ -226,6 +240,7 @@ export function RecipesExplorer({
             rawQuantity: amt !== null && Number.isFinite(amt) ? `${amt} ${unit}` : line,
             isFlour:
               name.toLowerCase().includes('flour') ||
+              name.toLowerCase().includes('daakuu') ||
               name.includes('دقيق') ||
               name.includes('ዱቄት'),
             unitCostPerKgOrL: 2.5,
@@ -266,10 +281,12 @@ export function RecipesExplorer({
           excludedAllergens.some((ex) => {
             const arEx = ALLERGEN_AR[ex];
             const amEx = ALLERGEN_AM[ex];
+            const omEx = ALLERGEN_OM[ex];
             return (
               a.toLowerCase().includes(ex.toLowerCase()) ||
               (arEx ? a.includes(arEx) : false) ||
-              (amEx ? a.includes(amEx) : false)
+              (amEx ? a.includes(amEx) : false) ||
+              (omEx ? a.toLowerCase().includes(omEx.toLowerCase()) : false)
             );
           })
         );

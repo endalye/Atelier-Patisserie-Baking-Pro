@@ -1,6 +1,7 @@
 export { INGREDIENTS_AM, localizeIngredientNameAm } from './ingredientsAm';
 import { TEMP_AM, TIME_AM, YIELD_AM } from './recipesMetaAm';
 import { CLASSIFICATION_AM, STORAGE_AM } from './recipesClassStorageAm';
+import { CMPC_TITLES_AM } from './cmpcRecipesI18n';
 
 export const RECIPE_TITLES_AM: Record<string, string> = {
   // Core Recipes & Chapter 15 & Featured (1-87)
@@ -422,6 +423,7 @@ export const RECIPE_TITLES_AM: Record<string, string> = {
   kolache: 'ኮላቼ — በፍራፍሬ እና አይብ የተሞላ የቼክ ፓስትሪ (Kolache)',
   medovik: 'ሜዶቪክ — የሩሲያ ባለ ብዙ ንብርብር የማር ኬክ (Medovik)',
   qatayef: 'ቃታዬፍ — በክሬም ወይም ለውዝ የተሞላ ፓንኬክ (Qatayef)',
+  ...CMPC_TITLES_AM,
 };
 
 // Strictly preserve international metric units (g, kg, ml, L) for Amharic culinary training.

@@ -8,6 +8,7 @@ import { EXPANDED_BREADS_AND_PIZZA } from './expanded/breadsAndPizza';
 import { EXPANDED_CAKES_AND_DIETARY } from './expanded/cakesAndDietary';
 import { EXPANDED_PASTRY_AND_COOKIES } from './expanded/pastryAndCookies';
 import { EXPANDED_PIES_DESSERTS_AND_CONFECTIONS } from './expanded/piesDessertsAndConfections';
+import { EXPANDED_CMPC_MASTER_RECIPES } from './expanded/cmpcMasterRecipes';
 
 export type { RecipeCategory, RecipeIngredient, StandardizedRecipe };
 export { ing };
@@ -2662,13 +2663,33 @@ const ENRICHED_CORE_RECIPES: StandardizedRecipe[] = CORE_RECIPES.map((r) => {
   return meta ? { ...r, ...meta } : r;
 });
 
-export const STANDARDIZED_RECIPES: StandardizedRecipe[] = [
+const CMPC_ALIAS_OVERRIDES: Record<string, string[]> = {
+  'battenberg-cake': ['Battenburg', 'Battenburg Cake'],
+  'chocolate-fondant': ['Molten Cake', 'Chocolate Molten Cake'],
+  'rum-baba': ['Baba', 'Baba au Rhum'],
+  'yeast-doughnuts': ['Donuts', 'Yeast Donuts'],
+  'gateau-basque': ['Basque Cake'],
+  'opera-cake': ['Opera'],
+  'sacher-torte': ['Sacher'],
+  'dobos-torte': ['Dobos'],
+  'black-forest-cake': ['Black Forest'],
+};
+
+const RAW_STANDARDIZED_RECIPES: StandardizedRecipe[] = [
   ...ENRICHED_CORE_RECIPES,
   ...EXPANDED_BREADS_AND_PIZZA,
   ...EXPANDED_CAKES_AND_DIETARY,
   ...EXPANDED_PASTRY_AND_COOKIES,
   ...EXPANDED_PIES_DESSERTS_AND_CONFECTIONS,
+  ...EXPANDED_CMPC_MASTER_RECIPES,
 ];
+
+export const STANDARDIZED_RECIPES: StandardizedRecipe[] = RAW_STANDARDIZED_RECIPES.map((r) => {
+  const extraAliases = CMPC_ALIAS_OVERRIDES[r.id];
+  if (!extraAliases) return r;
+  const merged = Array.from(new Set([...(r.searchAliases || []), ...extraAliases]));
+  return { ...r, searchAliases: merged };
+});
 
 export const RECIPE_CATEGORIES: RecipeCategory[] = [
   'Cakes & Cupcakes',

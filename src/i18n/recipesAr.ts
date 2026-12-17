@@ -10,6 +10,25 @@ import {
   localizeUnitAm,
   localizeYieldAm,
 } from './recipesAm';
+import {
+  RECIPE_TITLES_OM,
+  localizeClassificationOm,
+  localizeIngredientNameOm,
+  localizeStorageOm,
+  localizeTempOm,
+  localizeTimeOm,
+  localizeUnitOm,
+  localizeYieldOm,
+} from './recipesOm';
+import {
+  CMPC_TITLES_AR,
+  getCmpcClassification,
+  getCmpcIngredient,
+  getCmpcStorage,
+  getCmpcTemp,
+  getCmpcTime,
+  getCmpcYield,
+} from './cmpcRecipesI18n';
 
 export const RECIPE_TITLES_AR: Record<string, string> = {
   // Core Recipes (1-70)
@@ -429,8 +448,9 @@ export const RECIPE_TITLES_AR: Record<string, string> = {
   'melktert': 'ميلكتيرت (تارت الحليب والقرفة الجنوب أفريقي)',
   'poffertjes': 'بوفيرتجيس (فطائر هولندية صغيرة بدقيق الحنطة السوداء)',
   'kolache': 'كولاتشي تشيكي محشو بالفاكهة والجبن',
-  'medovik': 'كيك العسل الروسي متعدد الطبقات (ميدوفيك)',
-  'qatayef': 'قطايف مشوية محشوة بالقشطة أو الجوز',
+  medovik: 'كيك العسل الروسي متعدد الطبقات (ميدوفيك)',
+  qatayef: 'قطايف مشوية محشوة بالقشطة أو الجوز',
+  ...CMPC_TITLES_AR,
 };
 
 const UNIT_AR: Record<string, string> = {
@@ -454,12 +474,16 @@ const UNIT_AR: Record<string, string> = {
 
 export function localizeUnit(unit: string, lang: AppLanguage): string {
   if (lang === 'am') return localizeUnitAm(unit);
+  if (lang === 'om') return localizeUnitOm(unit);
   if (lang !== 'ar') return unit;
   return UNIT_AR[unit] || UNIT_AR[unit.toLowerCase()] || unit;
 }
 
 export function localizeTemp(temp: string, lang: AppLanguage): string {
+  const cmpc = getCmpcTemp(temp, lang);
+  if (cmpc) return cmpc;
   if (lang === 'am') return localizeTempAm(temp);
+  if (lang === 'om') return localizeTempOm(temp);
   if (lang !== 'ar') return temp;
   return temp
     .replace(/°C/g, '°م')
@@ -473,7 +497,10 @@ export function localizeTemp(temp: string, lang: AppLanguage): string {
 }
 
 export function localizeTime(time: string, lang: AppLanguage): string {
+  const cmpc = getCmpcTime(time, lang);
+  if (cmpc) return cmpc;
   if (lang === 'am') return localizeTimeAm(time);
+  if (lang === 'om') return localizeTimeOm(time);
   if (lang !== 'ar') return time;
   return time
     .replace(/\bminutes?\b/gi, 'دقيقة')
@@ -490,7 +517,10 @@ export function localizeTime(time: string, lang: AppLanguage): string {
 }
 
 export function localizeYield(yieldText: string, lang: AppLanguage): string {
+  const cmpc = getCmpcYield(yieldText, lang);
+  if (cmpc) return cmpc;
   if (lang === 'am') return localizeYieldAm(yieldText);
+  if (lang === 'om') return localizeYieldOm(yieldText);
   if (lang !== 'ar') return yieldText;
   return yieldText
     .replace(/\bportions?\b/gi, 'حصة')
@@ -633,7 +663,10 @@ const INGREDIENT_TERMS_AR: [RegExp, string][] = [
 ];
 
 export function localizeIngredientName(name: string, lang: AppLanguage): string {
+  const cmpc = getCmpcIngredient(name, lang);
+  if (cmpc) return cmpc;
   if (lang === 'am') return localizeIngredientNameAm(name);
+  if (lang === 'om') return localizeIngredientNameOm(name);
   if (lang !== 'ar') return name;
 
   // Handle section prefixes like "Dough: ", "Filling: ", "Icing: ", "Topping: ", "Syrup: ", "Base: ", "Shells: "
@@ -747,10 +780,12 @@ export function getRecipeTitle(recipeOrId: Pick<StandardizedRecipe, 'id' | 'titl
   if (typeof recipeOrId === 'string') {
     if (lang === 'ar') return RECIPE_TITLES_AR[recipeOrId] || recipeOrId;
     if (lang === 'am') return RECIPE_TITLES_AM[recipeOrId] || recipeOrId;
+    if (lang === 'om') return RECIPE_TITLES_OM[recipeOrId] || recipeOrId;
     return recipeOrId;
   }
   if (lang === 'ar') return RECIPE_TITLES_AR[recipeOrId.id] || recipeOrId.title;
   if (lang === 'am') return RECIPE_TITLES_AM[recipeOrId.id] || recipeOrId.title;
+  if (lang === 'om') return RECIPE_TITLES_OM[recipeOrId.id] || recipeOrId.title;
   return recipeOrId.title;
 }
 
@@ -760,6 +795,9 @@ export function getRecipeTitleByIndexText(indexTitle: string, matchedRecipe: Sta
   }
   if (lang === 'am' && matchedRecipe && RECIPE_TITLES_AM[matchedRecipe.id]) {
     return RECIPE_TITLES_AM[matchedRecipe.id];
+  }
+  if (lang === 'om' && matchedRecipe && RECIPE_TITLES_OM[matchedRecipe.id]) {
+    return RECIPE_TITLES_OM[matchedRecipe.id];
   }
   return indexTitle;
 }
@@ -799,7 +837,10 @@ const CLASSIFICATION_AR: Record<string, string> = {
 };
 
 export function localizeClassification(classification: string, lang: AppLanguage): string {
+  const cmpc = getCmpcClassification(classification, lang);
+  if (cmpc) return cmpc;
   if (lang === 'am') return localizeClassificationAm(classification);
+  if (lang === 'om') return localizeClassificationOm(classification);
   if (lang !== 'ar') return classification;
   if (CLASSIFICATION_AR[classification]) return CLASSIFICATION_AR[classification];
   return classification
@@ -818,7 +859,10 @@ export function localizeClassification(classification: string, lang: AppLanguage
 
 export function localizeStorage(storage: string | undefined, lang: AppLanguage): string | undefined {
   if (!storage) return storage;
+  const cmpc = getCmpcStorage(storage, lang);
+  if (cmpc) return cmpc;
   if (lang === 'am') return localizeStorageAm(storage);
+  if (lang === 'om') return localizeStorageOm(storage);
   if (lang !== 'ar') return storage;
   return storage
     .replace(/Airtight container/gi, 'وعاء محكم الإغلاق')
@@ -841,7 +885,9 @@ export function localizeStorage(storage: string | undefined, lang: AppLanguage):
 export function getRecipeSearchBlob(recipe: StandardizedRecipe): string {
   const arTitle = RECIPE_TITLES_AR[recipe.id] || '';
   const amTitle = RECIPE_TITLES_AM[recipe.id] || '';
+  const omTitle = RECIPE_TITLES_OM[recipe.id] || '';
   const arIngredients = recipe.ingredients.map((i) => localizeIngredientName(i.name, 'ar')).join(' ');
   const amIngredients = recipe.ingredients.map((i) => localizeIngredientName(i.name, 'am')).join(' ');
-  return `${recipe.title} ${arTitle} ${amTitle} ${recipe.searchAliases?.join(' ') || ''} ${recipe.ingredients.map((i) => i.name).join(' ')} ${arIngredients} ${amIngredients} ${recipe.classification} ${recipe.bookSection || ''}`;
+  const omIngredients = recipe.ingredients.map((i) => localizeIngredientNameOm(i.name)).join(' ');
+  return `${recipe.title} ${arTitle} ${amTitle} ${omTitle} ${recipe.searchAliases?.join(' ') || ''} ${recipe.ingredients.map((i) => i.name).join(' ')} ${arIngredients} ${amIngredients} ${omIngredients} ${recipe.classification} ${recipe.bookSection || ''}`;
 }

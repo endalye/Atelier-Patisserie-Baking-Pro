@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Award,
   BookOpen,
   Calculator,
   ChefHat,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AuthProvider, ChefRole, useAuth } from './components/AuthContext';
 import { CalculatorsView } from './components/CalculatorsView';
+import { CmpcCurriculumView } from './components/CmpcCurriculumView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   OperationsTab,
@@ -43,6 +45,7 @@ const NAV_ITEMS: { id: WorkspaceSection; labelKey: TranslationKey; icon: React.C
   { id: 'overview', labelKey: 'navDashboard', icon: LayoutDashboard },
   { id: 'recipes', labelKey: 'navRecipes', icon: ChefHat },
   { id: 'manual', labelKey: 'navManual', icon: BookOpen },
+  { id: 'cmpc', labelKey: 'navCmpc', icon: Award },
   { id: 'operations', labelKey: 'navOperations', icon: ClipboardList },
   { id: 'calculators', labelKey: 'navCalculators', icon: Calculator },
 ];
@@ -378,6 +381,9 @@ function WorkspaceShell() {
                 <option value="am" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                   አማርኛ
                 </option>
+                <option value="om" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+                  Afaan Oromoo
+                </option>
               </select>
             </div>
 
@@ -443,6 +449,15 @@ function WorkspaceShell() {
               onJumpToRecipes={(cat, recipeId) => {
                 handleOpenRecipe((cat as RecipeCategory) || 'All', recipeId, false);
               }}
+            />
+          )}
+
+          {section === 'cmpc' && (
+            <CmpcCurriculumView
+              onOpenRecipe={(cat, recipeId) => {
+                handleOpenRecipe((cat as RecipeCategory) || 'All', recipeId, false);
+              }}
+              onNavigateManual={() => setSection('manual')}
             />
           )}
 
@@ -517,6 +532,7 @@ function WorkspaceShell() {
                   <option value="en">English</option>
                   <option value="ar">العربية</option>
                   <option value="am">አማርኛ</option>
+                  <option value="om">Afaan Oromoo</option>
                 </select>
               </div>
               {user ? (
@@ -635,6 +651,7 @@ function WorkspaceShell() {
                   <option value="en">English</option>
                   <option value="ar">العربية</option>
                   <option value="am">አማርኛ</option>
+                  <option value="om">Afaan Oromoo</option>
                 </select>
               </label>
               <div className="flex justify-end gap-2 pt-2">

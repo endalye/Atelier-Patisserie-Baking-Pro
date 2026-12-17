@@ -110,7 +110,8 @@ export const TOC_ENTRIES: TocEntry[] = [
   { id: 'ch-14', chapter: '14', subject: 'Troubleshooting and professional reference charts', page: 56 },
   { id: 'ch-15', chapter: '15', subject: 'Creams and cream-based preparations', page: 60 },
   { id: 'part-11', chapter: 'Appendix', subject: 'Expanded recipe collection (Batches 1–2)', page: 64 },
-  { id: 'master-index', chapter: 'Index', subject: 'Master recipe index (439 recipes)', page: 82 },
+  { id: 'cmpc-curriculum', chapter: 'CMPC Track', subject: 'ACF Master Pastry Chef (CMPC) curriculum & showpiece standards', page: 78 },
+  { id: 'master-index', chapter: 'Index', subject: 'Master recipe index (459 standardized formulas)', page: 82 },
   { id: 'back-matter', chapter: 'Back Matter', subject: 'Professional practice notes & reference summary', page: 88 },
 ];
 
@@ -1036,6 +1037,99 @@ export const MANUAL_PARTS: ManualPart[] = [
       { type: 'recipe', recipeId: 'full-puff-pastry' },
       { type: 'h4', text: 'Desserts' },
       { type: 'recipe', recipeId: 'panna-cotta' },
+    ],
+  },
+  {
+    id: 'cmpc-curriculum',
+    label: 'CMPC Exam',
+    title: 'Certified Master Pastry Chef (CMPC) Curriculum & Standards',
+    pageNumber: 78,
+    summary: 'Comprehensive master pastry chef competency syllabus progressing from straight-dough fermentation and classical tortes to two-tier wedding cakes, tempered chocolates, sugar centerpieces, plated desserts, and global specialties.',
+    blocks: [
+      {
+        type: 'paragraph',
+        text: 'Modeled on rigorous professional examinations such as the American Culinary Federation (ACF) Certified Master Pastry Chef (CMPC) practical exam, this curriculum progresses from foundational fermentation and lamination through classical tortes, confectionery, architectural sugar centerpieces, plated desserts, and international pastry repertoire.',
+      },
+      {
+        type: 'subheading',
+        text: '1. Breads & Viennoiserie',
+      },
+      {
+        type: 'list',
+        items: [
+          'Straight Dough Breads: Vienna Loaf, French Loaf (Pain Ordinaire), and hand-pleated Kaiser Rolls demonstrating shaping precision.',
+          'Artisan Breads: Pain de Campagne and high-hydration Pain Rustique showcasing mature liquid levain fermentation.',
+          'Laminated Dough (Croissants): Plain Butter Croissants plus Almond, Chocolate (Pain au Chocolat), Pesto, and Sun-Dried Tomato variations.',
+          'European Specialties: Black Tea Brack (Irish tea bread) and Christstollen (German marzipan fruit bread).',
+          'Yeasted Dessert Components: Savarin, Rum Baba, Alsace Kugelhopf, Yeast Donuts, Beignets, and Brioche.',
+        ],
+      },
+      {
+        type: 'subheading',
+        text: '2. Cakes, Classical Tortes & Two-Tier Wedding Cake',
+      },
+      {
+        type: 'list',
+        items: [
+          'Classical Tortes: Sacher, Dobos, Opera, Black Forest, Truffle Torte, Bavarian, Basque Cake, Zuger Kirsch Torte, Pithiviers, Charlotte Royale, Charlotte Russe, Gâteau St. Honoré, Dacquoise, Paris-Brest, and Malakoff / Molonkoff Torte.',
+          'Wedding Cake (Two-Tier): Engineered doweling assembly demonstrating Fresh Rolled Fondant, Royal Icing pipework, French Buttercream, German Buttercream, Italian Meringue Buttercream, and Chocolate Glaze.',
+        ],
+      },
+      {
+        type: 'subheading',
+        text: '3. Chocolates (6 Varieties) & Petit Fours (4 Glacé + 4 Sec)',
+      },
+      {
+        type: 'list',
+        items: [
+          'Chocolates (6 Varieties): Hand-formed/piped ganache chocolates, polycarbonate hollow shells with fruit ganache, and fork-dipped enrobed bonbons in dark (31–32 °C), milk (30 °C), and white (28–29 °C) couverture.',
+          'Petit Fours (8 Varieties): 4 Petit Fours Glacés (iced marzipan-sealed sponge cuts & fondant fancies) and 4 Petit Fours Secs (Marzipan, Almond Macaroons, Tuiles, Biscotti, Florentines, Sablés Diamants, and Ladyfingers).',
+        ],
+      },
+      {
+        type: 'subheading',
+        text: '4. Sugar Work & Showpiece Centerpieces (8–20 in Tall)',
+      },
+      {
+        type: 'list',
+        items: [
+          'Showpiece Centerpiece: Freestanding architectural sculpture (8–20 inches / 20–50 cm tall) integrating at least 3 mediums — chocolate, pulled sugar, poured sugar, blown sugar, pastillage, nougatine, cocoa painting, airbrushing, royal icing, marzipan, or rolled fondant.',
+          'Sugar Techniques: Precision wet and dry caramelization, crystallization prevention, and pulled (sucre tiré), blown (sucre soufflé), cast (sucre coulé), and spun (sucre filé) sugar.',
+        ],
+      },
+      {
+        type: 'subheading',
+        text: '5. Frozen & Plated Desserts Matrix',
+      },
+      {
+        type: 'table',
+        table: {
+          headers: ['Service Category', 'Required Exam Components & Examples'],
+          rows: [
+            ['Frozen Components', 'Vanilla Ice Cream (Crème Glacée), Fruit Sorbet, Semifreddo, Bombe Glacée'],
+            ['Warm Plated', 'Chocolate Soufflé, Peach Cobbler, Molten Cake (Fondant), Baked Alaska'],
+            ['Cold Plated', 'Chocolate Mousse, Panna Cotta, Tiramisu, English Sherry Trifle'],
+            ['Frozen Plated', 'Bombe Glacée, Cassata Siciliana'],
+            ['Yeast-Based Plated', 'Savarin, Rum Baba, Alsace Kugelhopf'],
+            ['Pastry-Based Plated', 'Fresh Fruit Tart, Mille-Feuille, Apple Strudel, Hazelnut Dacquoise'],
+          ],
+        },
+      },
+      {
+        type: 'subheading',
+        text: '6. International Pastries & Master Competency Summary',
+      },
+      {
+        type: 'list',
+        items: [
+          'International Repertoire (produce 4+ unique techniques): Battenburg (Battenberg), Baumkuchen, Linzer Torte, Rehrücken, Sanani Pastry, Sweet Butter Pastes (Pâte Sucrée/Sablée), Macaroon Pastes, and Classic Fresh Fruit Tart.',
+          'Core Master Standard: True mastery is demonstrated through troubleshooting failures, balancing flavours and textures, designing original showpiece and plated compositions, and managing a commercial production kitchen with consistency and economic viability.',
+        ],
+      },
+      { type: 'recipe', recipeId: 'gateau-st-honore' },
+      { type: 'recipe', recipeId: 'two-tier-wedding-cake' },
+      { type: 'recipe', recipeId: 'hollow-shell-bonbons' },
+      { type: 'recipe', recipeId: 'cmpc-showpiece' },
     ],
   },
   {

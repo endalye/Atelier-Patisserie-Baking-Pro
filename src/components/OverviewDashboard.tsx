@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Award,
   BookOpen,
   Calculator,
   CheckCircle2,
@@ -15,6 +16,7 @@ import {
   Thermometer,
   X,
 } from 'lucide-react';
+import { CMPC_CURRICULUM_DOMAINS, pickLoc } from '../data/cmpcCurriculum';
 import {
   RECIPE_CATEGORIES,
   RecipeCategory,
@@ -39,7 +41,7 @@ import {
 } from '../lib/kitchenRepository';
 import { useAuth } from './AuthContext';
 import { useI18n } from '../i18n/I18nContext';
-import { RECIPE_CATEGORY_AM, RECIPE_CATEGORY_AR } from '../i18n/translations';
+import { RECIPE_CATEGORY_AM, RECIPE_CATEGORY_AR, RECIPE_CATEGORY_OM } from '../i18n/translations';
 import {
   RECIPE_TITLES_AR,
   getRecipeSearchBlob,
@@ -48,11 +50,13 @@ import {
   localizeYield,
 } from '../i18n/recipesAr';
 import { RECIPE_TITLES_AM } from '../i18n/recipesAm';
+import { RECIPE_TITLES_OM } from '../i18n/recipesOm';
 
 export type WorkspaceSection =
   | 'overview'
   | 'recipes'
   | 'manual'
+  | 'cmpc'
   | 'operations'
   | 'calculators';
 
@@ -104,7 +108,10 @@ function findLinkedRecipe(title: string): StandardizedRecipe | undefined {
   const trimmed = title.trim();
   if (!trimmed) return undefined;
   return STANDARDIZED_RECIPES.find(
-    (r) => RECIPE_TITLES_AR[r.id] === trimmed || RECIPE_TITLES_AM[r.id] === trimmed
+    (r) =>
+      RECIPE_TITLES_AR[r.id] === trimmed ||
+      RECIPE_TITLES_AM[r.id] === trimmed ||
+      RECIPE_TITLES_OM[r.id] === trimmed
   );
 }
 
@@ -295,7 +302,9 @@ export function OverviewDashboard({
       ? RECIPE_CATEGORY_AR[cat] || cat
       : lang === 'am'
         ? RECIPE_CATEGORY_AM[cat] || cat
-        : cat;
+        : lang === 'om'
+          ? RECIPE_CATEGORY_OM[cat] || cat
+          : cat;
 
   const getTempZoneLabel = (zone: TempCategory) => {
     switch (zone) {
@@ -745,6 +754,53 @@ export function OverviewDashboard({
                 : t('kpiSensorySignedOut')}
             </p>
           </button>
+        </div>
+      </section>
+
+      {/* CMPC Master Pastry Chef Curriculum Entry Strip */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-amber-800 dark:text-amber-400 flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5 shrink-0" />
+              {t('dashCmpcEyebrow')}
+            </p>
+            <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100 mt-1">
+              {t('dashCmpcTitle')}
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-3xl leading-relaxed">
+              {t('dashCmpcDesc')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('cmpc')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 dark:bg-slate-100 dark:text-slate-900 rounded-md hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0 self-start sm:self-center"
+          >
+            {t('dashCmpcOpenBtn')}
+            <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+          {CMPC_CURRICULUM_DOMAINS.map((domain) => {
+            const count = domain.subgroups.reduce((acc, sg) => acc + sg.items.length, 0);
+            return (
+              <button
+                key={domain.id}
+                type="button"
+                onClick={() => onNavigate('cmpc')}
+                className="flex items-center justify-between gap-2 px-3 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-md hover:border-amber-300 dark:hover:border-amber-600 transition-colors text-start"
+              >
+                <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+                  {domain.code}. {pickLoc(domain.title, lang)}
+                </span>
+                <span className="text-[11px] font-mono tabular-nums text-amber-800 dark:text-amber-400 shrink-0">
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
 

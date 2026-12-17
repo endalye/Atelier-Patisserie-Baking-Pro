@@ -7,7 +7,7 @@ const USER_LANG_STORAGE_PREFIX = 'atelier-lang:';
 export function getStoredLanguage(): AppLanguage {
   try {
     const val = localStorage.getItem(LANG_STORAGE_KEY);
-    if (val === 'ar' || val === 'am' || val === 'en') return val;
+    if (val === 'ar' || val === 'am' || val === 'om' || val === 'en') return val;
     return 'en';
   } catch {
     return 'en';
@@ -17,7 +17,7 @@ export function getStoredLanguage(): AppLanguage {
 export function getStoredUserLanguage(uid: string): AppLanguage | null {
   try {
     const val = localStorage.getItem(`${USER_LANG_STORAGE_PREFIX}${uid}`);
-    if (val === 'ar' || val === 'am' || val === 'en') return val;
+    if (val === 'ar' || val === 'am' || val === 'om' || val === 'en') return val;
     return null;
   } catch {
     return null;
