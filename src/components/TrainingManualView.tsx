@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { BookOpen, Printer } from 'lucide-react';
-import { MANUAL_PARTS, ManualPart, TOC_ENTRIES } from '../data/manualParts';
+import { useEffect, useState } from 'react';
+import { BookOpen, Printer, X, ZoomIn } from 'lucide-react';
+import { MANUAL_PARTS, ManualPart, ManualSectionBlock, TOC_ENTRIES } from '../data/manualParts';
 import {
   RECIPE_CATEGORIES,
   STANDARDIZED_RECIPES,
@@ -27,7 +27,17 @@ interface TrainingManualViewProps {
 
 export function TrainingManualView({ onJumpToRecipes }: TrainingManualViewProps) {
   const [activePartId, setActivePartId] = useState<string>('all');
+  const [lightboxImage, setLightboxImage] = useState<ManualSectionBlock | null>(null);
   const { lang, isRtl, t } = useI18n();
+
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxImage(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxImage]);
 
   const localizedParts = MANUAL_PARTS.map((p) => getLocalizedManualPart(p, lang));
   const localizedToc = TOC_ENTRIES.map((e) => getLocalizedTocEntry(e, lang));
@@ -171,6 +181,7 @@ export function TrainingManualView({ onJumpToRecipes }: TrainingManualViewProps)
               key={part.id}
               part={part}
               onJumpToRecipes={onJumpToRecipes}
+              onOpenImage={setLightboxImage}
             />
           ))}
         </div>
@@ -268,6 +279,54 @@ export function TrainingManualView({ onJumpToRecipes }: TrainingManualViewProps)
           </div>
         )}
       </div>
+
+      {/* Full-Size Visual Guide Lightbox */}
+      {lightboxImage?.src && (
+        <div
+          className="no-print fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          onClick={() => setLightboxImage(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxImage.caption || lightboxImage.alt || t('manualExpandImage')}
+        >
+          <div
+            className="relative w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden my-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+              <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                {lightboxImage.caption}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLightboxImage(null)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0"
+                aria-label={t('manualClosePreview')}
+              >
+                <X className="w-4 h-4" />
+                <span className="hidden sm:inline">{t('manualClosePreview')}</span>
+              </button>
+            </div>
+            <div className="max-h-[82vh] overflow-y-auto bg-slate-100 dark:bg-slate-950 p-2 sm:p-4">
+              {lightboxImage.cropPoster ? (
+                <div className="relative w-full aspect-[3/4] overflow-hidden rounded border border-slate-200 dark:border-slate-800 bg-white">
+                  <img
+                    src={lightboxImage.src}
+                    alt={lightboxImage.alt || lightboxImage.caption || ''}
+                    className="absolute inset-x-0 top-0 w-full max-w-none h-auto block -translate-y-[21.282%]"
+                  />
+                </div>
+              ) : (
+                <img
+                  src={lightboxImage.src}
+                  alt={lightboxImage.alt || lightboxImage.caption || ''}
+                  className="w-full h-auto block rounded"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -275,9 +334,11 @@ export function TrainingManualView({ onJumpToRecipes }: TrainingManualViewProps)
 function ManualPartArticle({
   part,
   onJumpToRecipes,
+  onOpenImage,
 }: {
   part: ManualPart;
   onJumpToRecipes?: (category?: string, recipeId?: string) => void;
+  onOpenImage?: (block: ManualSectionBlock) => void;
 }) {
   const { lang, isRtl, t } = useI18n();
   const arrowChar = isRtl ? '←' : '→';
@@ -405,6 +466,56 @@ function ManualPartArticle({
                   {block.items.join(isRtl ? ' ← ' : ' -> ')}
                 </pre>
               </div>
+            );
+          }
+          if (block.type === 'image' && block.src) {
+            return (
+              <figure
+                key={idx}
+                className="border border-slate-200 dark:border-slate-700 print:border-slate-200 bg-slate-50 dark:bg-slate-800/60 print:bg-slate-50 rounded-md overflow-hidden print-avoid-break"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-slate-700 print:border-slate-200">
+                  {block.caption && (
+                    <figcaption className="text-xs font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
+                      {block.caption}
+                    </figcaption>
+                  )}
+                  {onOpenImage && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenImage(block)}
+                      className="no-print inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-300 whitespace-nowrap"
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                      {t('manualExpandImage')}
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenImage?.(block)}
+                  className="block w-full text-start cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 p-2 sm:p-4 bg-white dark:bg-slate-900 print:bg-white"
+                  aria-label={t('manualExpandImage')}
+                >
+                  {block.cropPoster ? (
+                    <div className="relative w-full max-w-2xl mx-auto aspect-[3/4] overflow-hidden rounded border border-slate-200 dark:border-slate-800 print:border-slate-200 bg-white">
+                      <img
+                        src={block.src}
+                        alt={block.alt || block.caption || ''}
+                        loading="lazy"
+                        className="absolute inset-x-0 top-0 w-full max-w-none h-auto block -translate-y-[21.282%]"
+                      />
+                    </div>
+                  ) : (
+                    <img
+                      src={block.src}
+                      alt={block.alt || block.caption || ''}
+                      loading="lazy"
+                      className="w-full max-w-2xl mx-auto h-auto block rounded"
+                    />
+                  )}
+                </button>
+              </figure>
             );
           }
           if (block.type === 'recipe' && block.recipeId) {

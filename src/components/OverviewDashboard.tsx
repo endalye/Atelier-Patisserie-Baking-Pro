@@ -11,9 +11,11 @@ import {
   FlaskConical,
   Plus,
   Search,
+  ShoppingBasket,
   Sparkles,
   Star,
   Thermometer,
+  Trash2,
   X,
 } from 'lucide-react';
 import { CMPC_CURRICULUM_DOMAINS, pickLoc } from '../data/cmpcCurriculum';
@@ -40,6 +42,7 @@ import {
   upsertRecipeBookmark,
 } from '../lib/kitchenRepository';
 import { useAuth } from './AuthContext';
+import { PrepListItem } from '../lib/demoStore';
 import { useI18n } from '../i18n/I18nContext';
 import { RECIPE_CATEGORY_AM, RECIPE_CATEGORY_AR, RECIPE_CATEGORY_OM } from '../i18n/translations';
 import {
@@ -54,6 +57,7 @@ import { RECIPE_TITLES_OM } from '../i18n/recipesOm';
 
 export type WorkspaceSection =
   | 'overview'
+  | 'training-lab'
   | 'recipes'
   | 'manual'
   | 'cmpc'
@@ -125,10 +129,30 @@ export function OverviewDashboard({
   customRecipes,
   bookmarks,
 }: OverviewDashboardProps) {
-  const { user, profile, signInWithGoogle } = useAuth();
+  const {
+    user,
+    profile,
+    isDemoMode,
+    isAuthenticated,
+    demoState,
+    backendUser,
+    openAuthModal,
+    createDemoProductionLog,
+    updateDemoProductionStatus,
+    createDemoTempLog,
+    createDemoSensory,
+    upsertDemoBookmark,
+    addDemoPrepItem,
+    toggleDemoPrepItem,
+    deleteDemoPrepItem,
+  } = useAuth();
+  const useDemo = isDemoMode && !user;
   const { lang, isRtl, t } = useI18n();
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [benchImgFailed, setBenchImgFailed] = useState(false);
+  const [prepDraftLabel, setPrepDraftLabel] = useState('');
+  const [prepDraftQty, setPrepDraftQty] = useState('');
+  const [prepDraftCat, setPrepDraftCat] = useState<PrepListItem['category']>('dry');
 
   // Command search state
   const [quickQuery, setQuickQuery] = useState('');
@@ -335,23 +359,32 @@ export function OverviewDashboard({
 
   const handleQuickBatchSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      await signInWithGoogle();
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        reason: t('authReasonLogOps'),
+        redirectTarget: { section: 'overview' },
+      });
       return;
     }
     setSavingQuickLog(true);
     try {
-      await createProductionLog(user.uid, {
+      const payload = {
         date: todayIso(),
         product: batchProduct,
         batchSize,
         startTime: batchTime || nowTimeStr(),
         endTime: '',
         actualYield: '',
-        operator: batchOperator || profile?.displayName || t('roleBaker'),
-        status: 'scheduled',
+        operator: batchOperator || (useDemo ? demoState.profile.displayName : profile?.displayName) || t('roleBaker'),
+        status: 'scheduled' as ProductionStatus,
         notes: t('loggedFromDashboard'),
-      });
+      };
+      if (useDemo) {
+        createDemoProductionLog(payload);
+      } else if (user) {
+        await createProductionLog(user.uid, payload);
+      }
       setQuickLogMode('none');
     } finally {
       setSavingQuickLog(false);
@@ -360,13 +393,17 @@ export function OverviewDashboard({
 
   const handleQuickTempSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      await signInWithGoogle();
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        reason: t('authReasonLogOps'),
+        redirectTarget: { section: 'overview' },
+      });
       return;
     }
     setSavingQuickLog(true);
     try {
-      await createTemperatureLog(user.uid, {
+      const payload = {
         date: todayIso(),
         time: nowTimeStr(),
         equipment: probeEquipment,
@@ -374,7 +411,12 @@ export function OverviewDashboard({
         temperatureC: probeTempC,
         correctiveAction: probeAction,
         initials: probeInitials || 'HB',
-      });
+      };
+      if (useDemo) {
+        createDemoTempLog(payload);
+      } else if (user) {
+        await createTemperatureLog(user.uid, payload);
+      }
       setProbeAction('');
       setQuickLogMode('none');
     } finally {
@@ -384,23 +426,32 @@ export function OverviewDashboard({
 
   const handleQuickSensorySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      await signInWithGoogle();
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        reason: t('authReasonLogOps'),
+        redirectTarget: { section: 'overview' },
+      });
       return;
     }
     setSavingQuickLog(true);
     try {
-      await createSensoryEvaluation(user.uid, {
+      const payload = {
         recipeTitle: sensoryProduct,
         batchDate: todayIso(),
-        evaluator: profile?.displayName || t('defaultOpsEvaluator'),
+        evaluator: (useDemo ? demoState.profile.displayName : profile?.displayName) || t('defaultOpsEvaluator'),
         appearance: sensoryScores.appearance,
         colour: sensoryScores.colour,
         texture: sensoryScores.texture,
         flavour: sensoryScores.flavour,
         aroma: sensoryScores.aroma,
         comments: sensoryNotes,
-      });
+      };
+      if (useDemo) {
+        createDemoSensory(payload);
+      } else if (user) {
+        await createSensoryEvaluation(user.uid, payload);
+      }
       setSensoryNotes('');
       setQuickLogMode('none');
     } finally {
@@ -410,28 +461,38 @@ export function OverviewDashboard({
 
   const handleAdvanceStatus = async (item: ProductionLogItem, nextStatus: ProductionStatus) => {
     const nowTime = nowTimeStr();
-    await updateProductionLogStatus(
-      item.id,
-      nextStatus,
-      nextStatus === 'completed' && !item.actualYield ? item.batchSize : item.actualYield,
-      nextStatus === 'completed' ? nowTime : item.endTime,
-      item.notes
-    );
+    const nextYield = nextStatus === 'completed' && !item.actualYield ? item.batchSize : item.actualYield;
+    const nextEnd = nextStatus === 'completed' ? nowTime : item.endTime;
+    if (useDemo) {
+      updateDemoProductionStatus(item.id, nextStatus, nextYield, nextEnd, item.notes);
+      return;
+    }
+    await updateProductionLogStatus(item.id, nextStatus, nextYield, nextEnd, item.notes);
   };
 
   const handleToggleFavorite = async (recipeId: string) => {
-    if (!user) {
-      await signInWithGoogle();
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        reason: t('authReasonSaveRecipe'),
+        redirectTarget: { section: 'recipes', recipeId },
+      });
       return;
     }
     const existing = bookmarks[recipeId];
-    await upsertRecipeBookmark(
-      user.uid,
-      recipeId,
-      !(existing?.isFavorite ?? false),
-      existing?.notes ?? '',
-      Boolean(existing)
-    );
+    if (useDemo) {
+      upsertDemoBookmark(recipeId, !(existing?.isFavorite ?? false), existing?.notes ?? '');
+      return;
+    }
+    if (user) {
+      await upsertRecipeBookmark(
+        user.uid,
+        recipeId,
+        !(existing?.isFavorite ?? false),
+        existing?.notes ?? '',
+        Boolean(existing)
+      );
+    }
   };
 
   const featuredStaples = useMemo(() => {
@@ -581,8 +642,17 @@ export function OverviewDashboard({
           <div className="flex flex-wrap items-center gap-2.5 mt-6">
             <button
               type="button"
-              onClick={() => onOpenRecipe('All')}
+              onClick={() => onNavigate('training-lab')}
               className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-white bg-slate-900 dark:bg-slate-100 dark:text-slate-900 rounded-md hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            >
+              <FlaskConical className="w-4 h-4" />
+              {t('dashOpenTrainingLab')}
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenRecipe('All')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
             >
               {t('openRecipeBench')}
               <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -595,13 +665,13 @@ export function OverviewDashboard({
               <BookOpen className="w-4 h-4" />
               {t('readTrainingManual')}
             </button>
-            {!user && (
+            {!isAuthenticated && (
               <button
                 type="button"
-                onClick={signInWithGoogle}
+                onClick={() => openAuthModal({ mode: 'signin', redirectTarget: { section: 'overview' } })}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 rounded-md hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
               >
-                {t('signInSyncCloud')}
+                {t('signInOrSignUp')}
               </button>
             )}
           </div>
@@ -690,10 +760,10 @@ export function OverviewDashboard({
               <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-800 dark:group-hover:text-amber-400 transition-colors rtl:rotate-180" />
             </div>
             <p className="text-2xl font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1.5">
-              {user ? activeBatches : '—'}
+              {isAuthenticated ? activeBatches : '—'}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
-              {user
+              {isAuthenticated
                 ? t('kpiBatchesSub', {
                     queued: scheduledCount,
                     active: inProgressCount,
@@ -716,17 +786,17 @@ export function OverviewDashboard({
             </div>
             <p
               className={`text-2xl font-semibold font-mono tabular-nums mt-1.5 ${
-                !user
+                !isAuthenticated
                   ? 'text-slate-900 dark:text-slate-100'
                   : alertTemps > 0
                     ? 'text-amber-700 dark:text-amber-400'
                     : 'text-emerald-700 dark:text-emerald-400'
               }`}
             >
-              {user ? `${tempCompliancePct}%` : '—'}
+              {isAuthenticated ? `${tempCompliancePct}%` : '—'}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
-              {user
+              {isAuthenticated
                 ? alertTemps > 0
                   ? t('kpiTempAlerts', { alerts: alertTemps, total: scopedTemps.length })
                   : t('kpiTempNominal', { total: scopedTemps.length })
@@ -746,15 +816,40 @@ export function OverviewDashboard({
               <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-800 dark:group-hover:text-amber-400 transition-colors rtl:rotate-180" />
             </div>
             <p className="text-2xl font-semibold font-mono tabular-nums text-amber-800 dark:text-amber-400 mt-1.5">
-              {user ? (avgSensory === '—' ? '—' : `${avgSensory} / 5`) : '—'}
+              {isAuthenticated ? (avgSensory === '—' ? '—' : `${avgSensory} / 5`) : '—'}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono tabular-nums">
-              {user
+              {isAuthenticated
                 ? t('kpiSensorySub', { count: scopedSensory.length })
                 : t('kpiSensorySignedOut')}
             </p>
           </button>
         </div>
+      </section>
+
+      {/* Live Simulation & Cohort Training Lab Strip */}
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-amber-800 dark:text-amber-400 flex items-center gap-1.5">
+            <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+            {t('dashLabEyebrow')}
+          </p>
+          <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100 mt-1">
+            {t('dashLabTitle')}
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-3xl leading-relaxed">
+            {t('dashLabDesc')}
+            {backendUser ? ` · ${backendUser.displayName} (${backendUser.role})` : ''}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate('training-lab')}
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-white bg-slate-900 dark:bg-slate-100 dark:text-slate-900 rounded-md hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0 self-start sm:self-center"
+        >
+          {t('dashOpenTrainingLab')}
+          <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+        </button>
       </section>
 
       {/* CMPC Master Pastry Chef Curriculum Entry Strip */}
@@ -942,7 +1037,7 @@ export function OverviewDashboard({
                   >
                     {savingQuickLog
                       ? t('saving')
-                      : user
+                      : isAuthenticated
                         ? t('scheduleBatchBtn')
                         : t('signInAndSchedule')}
                   </button>
@@ -1058,7 +1153,7 @@ export function OverviewDashboard({
                   >
                     {savingQuickLog
                       ? t('saving')
-                      : user
+                      : isAuthenticated
                         ? t('logTempBtn')
                         : t('signInAndLog')}
                   </button>
@@ -1136,7 +1231,7 @@ export function OverviewDashboard({
                   >
                     {savingQuickLog
                       ? t('saving')
-                      : user
+                      : isAuthenticated
                         ? t('saveQcScoreBtn')
                         : t('signInAndSave')}
                   </button>
@@ -1185,7 +1280,7 @@ export function OverviewDashboard({
             </div>
 
             {/* Activity Feed Content */}
-            {!user ? (
+            {!isAuthenticated ? (
               <div className="py-6 px-4 text-center border border-dashed border-slate-200 dark:border-slate-700 rounded-md">
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                   {t('cloudSyncReadyTitle')}
@@ -1195,10 +1290,10 @@ export function OverviewDashboard({
                 </p>
                 <button
                   type="button"
-                  onClick={signInWithGoogle}
+                  onClick={() => openAuthModal({ mode: 'signin', redirectTarget: { section: 'overview' } })}
                   className="mt-3 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 dark:bg-slate-100 dark:text-slate-900 rounded-md hover:bg-slate-800 dark:hover:bg-white transition-colors"
                 >
-                  {t('signInWithGoogle')}
+                  {t('signInOrSignUp')}
                 </button>
               </div>
             ) : scopedProduction.length === 0 &&
@@ -1732,6 +1827,123 @@ export function OverviewDashboard({
               })}
             </div>
           </div>
+
+          {/* Sample Grocery & Prep List (Demo Sandbox) */}
+          {useDemo && (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 sm:p-6 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <ShoppingBasket className="w-4 h-4 text-amber-800 dark:text-amber-400 shrink-0" />
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      {t('prepListTitle')}
+                    </h3>
+                  </div>
+                  <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
+                    {t('prepListSampleTag')}
+                  </p>
+                </div>
+                <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
+                  {t('prepListProgress', {
+                    done: demoState.prepList.filter((i) => i.checked).length,
+                    total: demoState.prepList.length,
+                  })}
+                </span>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!prepDraftLabel.trim()) return;
+                  addDemoPrepItem(prepDraftLabel, prepDraftQty || '1 unit', prepDraftCat);
+                  setPrepDraftLabel('');
+                  setPrepDraftQty('');
+                }}
+                className="flex flex-col sm:flex-row gap-2"
+              >
+                <input
+                  type="text"
+                  value={prepDraftLabel}
+                  onChange={(e) => setPrepDraftLabel(e.target.value)}
+                  placeholder={t('prepListItemPlaceholder')}
+                  maxLength={100}
+                  className="flex-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-1.5 text-xs placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                />
+                <input
+                  type="text"
+                  value={prepDraftQty}
+                  onChange={(e) => setPrepDraftQty(e.target.value)}
+                  placeholder={t('prepListQtyPlaceholder')}
+                  maxLength={40}
+                  className="sm:w-28 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                />
+                <select
+                  value={prepDraftCat}
+                  onChange={(e) => setPrepDraftCat(e.target.value as PrepListItem['category'])}
+                  aria-label={t('prepListTitle')}
+                  className="sm:w-32 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-xs"
+                >
+                  <option value="dry">{t('prepListCatDry')}</option>
+                  <option value="dairy">{t('prepListCatDairy')}</option>
+                  <option value="produce">{t('prepListCatProduce')}</option>
+                  <option value="other">{t('prepListCatOther')}</option>
+                </select>
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-slate-900 dark:bg-slate-100 dark:text-slate-900 rounded-md hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  {t('prepListAddBtn')}
+                </button>
+              </form>
+
+              {demoState.prepList.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center border border-dashed border-slate-200 dark:border-slate-700 rounded-md">
+                  {t('prepListEmpty')}
+                </p>
+              ) : (
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {demoState.prepList.map((item) => (
+                    <li key={item.id} className="py-2 flex items-center justify-between gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleDemoPrepItem(item.id)}
+                        className="flex items-center gap-2.5 min-w-0 flex-1 text-start"
+                      >
+                        <CheckCircle2
+                          className={`w-4 h-4 shrink-0 ${
+                            item.checked
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-slate-300 dark:text-slate-600'
+                          }`}
+                        />
+                        <span
+                          className={`text-xs truncate ${
+                            item.checked
+                              ? 'line-through text-slate-400 dark:text-slate-500'
+                              : 'font-medium text-slate-800 dark:text-slate-200'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </button>
+                      <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
+                        {item.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => deleteDemoPrepItem(item.id)}
+                        aria-label={t('prepListDeleteAria')}
+                        className="p-1 text-slate-400 hover:text-red-600 dark:hover:text-red-400 shrink-0"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

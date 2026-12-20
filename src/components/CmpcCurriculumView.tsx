@@ -33,29 +33,52 @@ export function CmpcCurriculumView({
   onNavigateManual,
 }: CmpcCurriculumViewProps) {
   const { lang, isRtl, t } = useI18n();
-  const { user } = useAuth();
+  const {
+    user,
+    isDemoMode,
+    demoState,
+    toggleDemoMastery,
+    resetDemoMastery,
+    openAuthModal,
+  } = useAuth();
   const storageKey = `${STORAGE_KEY_PREFIX}-${user?.uid || 'guest'}`;
 
   const [selectedDomain, setSelectedDomain] = useState<CmpcDomainId | 'all'>('all');
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'remaining' | 'mastered'>('all');
-  const [masteredMap, setMasteredMap] = useState<Record<string, boolean>>({});
+  const [localMasteredMap, setLocalMasteredMap] = useState<Record<string, boolean>>({});
+
+  const useDemoProgress = isDemoMode && !user;
+  const masteredMap = useDemoProgress ? demoState.masteredMap : localMasteredMap;
 
   useEffect(() => {
+    if (useDemoProgress) return;
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
-        setMasteredMap(JSON.parse(raw) as Record<string, boolean>);
+        setLocalMasteredMap(JSON.parse(raw) as Record<string, boolean>);
       } else {
-        setMasteredMap({});
+        setLocalMasteredMap({});
       }
     } catch {
-      setMasteredMap({});
+      setLocalMasteredMap({});
     }
-  }, [storageKey]);
+  }, [storageKey, useDemoProgress]);
 
   const toggleMastered = (itemId: string) => {
-    setMasteredMap((prev) => {
+    if (!user && !isDemoMode) {
+      openAuthModal({
+        mode: 'signin',
+        reason: t('authReasonTrackProgress'),
+        redirectTarget: { section: 'cmpc' },
+      });
+      return;
+    }
+    if (useDemoProgress) {
+      toggleDemoMastery(itemId);
+      return;
+    }
+    setLocalMasteredMap((prev) => {
       const next = { ...prev, [itemId]: !prev[itemId] };
       try {
         localStorage.setItem(storageKey, JSON.stringify(next));
@@ -67,7 +90,11 @@ export function CmpcCurriculumView({
   };
 
   const resetProgress = () => {
-    setMasteredMap({});
+    if (useDemoProgress) {
+      resetDemoMastery();
+      return;
+    }
+    setLocalMasteredMap({});
     try {
       localStorage.removeItem(storageKey);
     } catch {

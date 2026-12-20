@@ -4,12 +4,15 @@ export interface ManualTable {
 }
 
 export interface ManualSectionBlock {
-  type: 'paragraph' | 'list' | 'ordered' | 'table' | 'callout' | 'subheading' | 'h4' | 'h5' | 'workflow' | 'recipe' | 'code';
+  type: 'paragraph' | 'list' | 'ordered' | 'table' | 'callout' | 'subheading' | 'h4' | 'h5' | 'workflow' | 'recipe' | 'code' | 'image';
   text?: string;
   caption?: string;
   recipeId?: string;
   items?: string[];
   table?: ManualTable;
+  src?: string;
+  alt?: string;
+  cropPoster?: boolean;
 }
 
 export interface ManualPart {
@@ -220,6 +223,13 @@ export const MANUAL_PARTS: ManualPart[] = [
             ['Baking trays and tins', 'Loaf pans, cake tins, tart rings, perforated sheets'],
           ],
         },
+      },
+      {
+        type: 'image',
+        src: '/assets/aistudio/Screenshot_20261219_152109_Threads_5d0a0858.jpg',
+        alt: 'Complete Baking Tools & Their Uses step-by-step guide: preparation and measuring, mixing and combining, forming and shaping, baking and cooking, cooling and finishing, and bonus essentials.',
+        caption: 'Illustration 1.2 — Complete Baking Tools & Their Uses (Step-by-Step Guide)',
+        cropPoster: true,
       },
       {
         type: 'recipe',

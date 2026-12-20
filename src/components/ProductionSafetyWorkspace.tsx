@@ -49,7 +49,21 @@ export function ProductionSafetyWorkspace({
   loadingData,
   initialTab = 'production',
 }: ProductionSafetyWorkspaceProps) {
-  const { user, profile, signInWithGoogle } = useAuth();
+  const {
+    user,
+    profile,
+    isDemoMode,
+    isAuthenticated,
+    demoState,
+    openAuthModal,
+    createDemoProductionLog,
+    updateDemoProductionStatus,
+    createDemoTempLog,
+    createDemoSensory,
+    deleteDemoDocument,
+  } = useAuth();
+  const useDemo = isDemoMode && !user;
+  const activeDisplayName = useDemo ? demoState.profile.displayName : profile?.displayName;
   const { lang, t } = useI18n();
   const [activeTab, setActiveTab] = useState<LogTab>(initialTab);
 
@@ -151,7 +165,7 @@ export function ProductionSafetyWorkspace({
     return stored;
   };
 
-  if (!user) {
+  if (!isAuthenticated) {
     return (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-10 text-center max-w-2xl mx-auto">
         <ShieldCheck className="w-10 h-10 text-amber-800 dark:text-amber-400 mx-auto mb-4" />
@@ -163,10 +177,16 @@ export function ProductionSafetyWorkspace({
         </p>
         <button
           type="button"
-          onClick={signInWithGoogle}
+          onClick={() =>
+            openAuthModal({
+              mode: 'signin',
+              reason: t('authReasonLogOps'),
+              redirectTarget: { section: 'operations', operationsTab: activeTab },
+            })
+          }
           className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-slate-900 dark:bg-slate-100 dark:text-slate-900 rounded-md hover:bg-slate-800 dark:hover:bg-white transition-colors"
         >
-          {t('opsSignInUnlock')}
+          {t('signInOrSignUp')}
         </button>
       </div>
     );
@@ -176,17 +196,22 @@ export function ProductionSafetyWorkspace({
     e.preventDefault();
     setSubmittingProd(true);
     try {
-      await createProductionLog(user.uid, {
+      const payload = {
         date: prodDate,
         product: prodProduct,
         batchSize: prodBatchSize,
         startTime: prodStartTime,
         endTime: '',
         actualYield: '',
-        operator: prodOperator || profile?.displayName || t('roleBaker'),
-        status: 'scheduled',
+        operator: prodOperator || activeDisplayName || t('roleBaker'),
+        status: 'scheduled' as ProductionStatus,
         notes: prodNotes,
-      });
+      };
+      if (useDemo) {
+        createDemoProductionLog(payload);
+      } else if (user) {
+        await createProductionLog(user.uid, payload);
+      }
       setProdNotes('');
     } finally {
       setSubmittingProd(false);
@@ -195,20 +220,21 @@ export function ProductionSafetyWorkspace({
 
   const handleAdvanceStatus = async (item: ProductionLogItem, nextStatus: ProductionStatus) => {
     const nowTime = new Date().toTimeString().slice(0, 5);
-    await updateProductionLogStatus(
-      item.id,
-      nextStatus,
-      nextStatus === 'completed' && !item.actualYield ? item.batchSize : item.actualYield,
-      nextStatus === 'completed' ? nowTime : item.endTime,
-      item.notes
-    );
+    const nextYield =
+      nextStatus === 'completed' && !item.actualYield ? item.batchSize : item.actualYield;
+    const nextEnd = nextStatus === 'completed' ? nowTime : item.endTime;
+    if (useDemo) {
+      updateDemoProductionStatus(item.id, nextStatus, nextYield, nextEnd, item.notes);
+      return;
+    }
+    await updateProductionLogStatus(item.id, nextStatus, nextYield, nextEnd, item.notes);
   };
 
   const handleAddTemperature = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingTemp(true);
     try {
-      await createTemperatureLog(user.uid, {
+      const payload = {
         date: tempDate,
         time: tempTime,
         equipment: tempEquipment,
@@ -216,7 +242,12 @@ export function ProductionSafetyWorkspace({
         temperatureC: tempC,
         correctiveAction: tempAction,
         initials: tempInitials || 'CH',
-      });
+      };
+      if (useDemo) {
+        createDemoTempLog(payload);
+      } else if (user) {
+        await createTemperatureLog(user.uid, payload);
+      }
       setTempAction('');
     } finally {
       setSubmittingTemp(false);
@@ -227,17 +258,22 @@ export function ProductionSafetyWorkspace({
     e.preventDefault();
     setSubmittingSens(true);
     try {
-      await createSensoryEvaluation(user.uid, {
+      const payload = {
         recipeTitle: sensRecipe,
         batchDate: sensDate,
-        evaluator: sensEvaluator || profile?.displayName || t('defaultChefShort'),
+        evaluator: sensEvaluator || activeDisplayName || t('defaultChefShort'),
         appearance: sensAppearance,
         colour: sensColour,
         texture: sensTexture,
         flavour: sensFlavour,
         aroma: sensAroma,
         comments: sensComments,
-      });
+      };
+      if (useDemo) {
+        createDemoSensory(payload);
+      } else if (user) {
+        await createSensoryEvaluation(user.uid, payload);
+      }
       setSensComments('');
     } finally {
       setSubmittingSens(false);
@@ -490,7 +526,11 @@ export function ProductionSafetyWorkspace({
                             )}
                             <button
                               type="button"
-                              onClick={() => deleteOwnerDocument('productionLogs', row.id)}
+                              onClick={() =>
+                                useDemo
+                                  ? deleteDemoDocument('productionLogs', row.id)
+                                  : void deleteOwnerDocument('productionLogs', row.id)
+                              }
                               className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-700 dark:hover:text-red-400"
                               title={t('deleteBatchTitle')}
                             >
@@ -691,7 +731,11 @@ export function ProductionSafetyWorkspace({
                         <td className="px-4 py-3 text-end">
                           <button
                             type="button"
-                            onClick={() => deleteOwnerDocument('temperatureLogs', row.id)}
+                            onClick={() =>
+                              useDemo
+                                ? deleteDemoDocument('temperatureLogs', row.id)
+                                : void deleteOwnerDocument('temperatureLogs', row.id)
+                            }
                             className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-700 dark:hover:text-red-400"
                             aria-label={t('colRemove')}
                           >
@@ -870,7 +914,11 @@ export function ProductionSafetyWorkspace({
                         <td className="px-4 py-3 text-end">
                           <button
                             type="button"
-                            onClick={() => deleteOwnerDocument('sensoryEvaluations', row.id)}
+                            onClick={() =>
+                              useDemo
+                                ? deleteDemoDocument('sensoryEvaluations', row.id)
+                                : void deleteOwnerDocument('sensoryEvaluations', row.id)
+                            }
                             className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-700 dark:hover:text-red-400"
                             aria-label={t('colRemove')}
                           >

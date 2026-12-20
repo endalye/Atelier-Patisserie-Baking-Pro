@@ -226,6 +226,10 @@ export const MANUAL_PARTS_OM: Record<string, ManualPartTranslation> = {
           ],
         },
       },
+      {
+        caption: 'Fakkii 1.2 — Meeshaalee Bilcheessaa Guutuu fi Fayyadama Isaanii (Qajeelfama Sadarkaa Sadarkaan)',
+        alt: 'Qajeelfama guutuu meeshaalee bilcheessaa fi fayyadama isaanii: qophii fi safartuu, makuu, boca kennuu, bilcheessuu, qabbaneessuu fi faayuu, akkasumas meeshaalee dabalataa barbaachisan.',
+      },
       {},
     ],
   },

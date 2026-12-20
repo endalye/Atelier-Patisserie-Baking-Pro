@@ -84,7 +84,17 @@ export function RecipesExplorer({
   initialRecipeId,
   initialFavoritesOnly = false,
 }: RecipesExplorerProps) {
-  const { user, profile, signInWithGoogle } = useAuth();
+  const {
+    user,
+    profile,
+    isDemoMode,
+    isAuthenticated,
+    openAuthModal,
+    upsertDemoBookmark,
+    createDemoCustomRecipe,
+    deleteDemoDocument,
+  } = useAuth();
+  const useDemo = isDemoMode && !user;
   const { lang, isRtl, t } = useI18n();
   const detailRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
@@ -374,40 +384,66 @@ export function RecipesExplorer({
   };
 
   const handleToggleFavorite = async (recipeId: string) => {
-    if (!user) {
-      await signInWithGoogle();
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        reason: t('authReasonSaveRecipe'),
+        redirectTarget: {
+          section: 'recipes',
+          recipeCategory: selectedCategory === 'All' ? 'All' : selectedCategory,
+          recipeId,
+          favoritesOnly,
+        },
+      });
       return;
     }
     setSavingBookmark(true);
     try {
       const existing = bookmarks[recipeId];
-      await upsertRecipeBookmark(
-        user.uid,
-        recipeId,
-        !(existing?.isFavorite ?? false),
-        existing?.notes ?? '',
-        Boolean(existing)
-      );
+      if (useDemo) {
+        upsertDemoBookmark(recipeId, !(existing?.isFavorite ?? false), existing?.notes ?? '');
+      } else if (user) {
+        await upsertRecipeBookmark(
+          user.uid,
+          recipeId,
+          !(existing?.isFavorite ?? false),
+          existing?.notes ?? '',
+          Boolean(existing)
+        );
+      }
     } finally {
       setSavingBookmark(false);
     }
   };
 
   const handleSaveNote = async (recipeId: string) => {
-    if (!user) {
-      await signInWithGoogle();
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        reason: t('authReasonSaveRecipe'),
+        redirectTarget: {
+          section: 'recipes',
+          recipeCategory: selectedCategory === 'All' ? 'All' : selectedCategory,
+          recipeId,
+          favoritesOnly,
+        },
+      });
       return;
     }
     setSavingBookmark(true);
     try {
       const existing = bookmarks[recipeId];
-      await upsertRecipeBookmark(
-        user.uid,
-        recipeId,
-        existing?.isFavorite ?? false,
-        benchNoteDraft,
-        Boolean(existing)
-      );
+      if (useDemo) {
+        upsertDemoBookmark(recipeId, existing?.isFavorite ?? false, benchNoteDraft);
+      } else if (user) {
+        await upsertRecipeBookmark(
+          user.uid,
+          recipeId,
+          existing?.isFavorite ?? false,
+          benchNoteDraft,
+          Boolean(existing)
+        );
+      }
       setEditingNoteId(null);
     } finally {
       setSavingBookmark(false);
@@ -416,7 +452,14 @@ export function RecipesExplorer({
 
   const handleCreateCustomRecipe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!isAuthenticated) {
+      openAuthModal({
+        mode: 'signin',
+        reason: t('authReasonCreateRecipe'),
+        redirectTarget: { section: 'recipes' },
+      });
+      return;
+    }
     setCreatingRecipe(true);
     try {
       const ingLines = newIngredientsText
@@ -432,7 +475,7 @@ export function RecipesExplorer({
         .map((s) => s.trim())
         .filter(Boolean);
 
-      await createCustomRecipe(user.uid, {
+      const payload = {
         title: newTitle,
         category: newCategory,
         classification: newClassification,
@@ -448,7 +491,12 @@ export function RecipesExplorer({
         shelfLife: newShelfLife,
         portions: newPortions,
         costPerBatch: newCostBatch,
-      });
+      };
+      if (useDemo) {
+        createDemoCustomRecipe(payload);
+      } else if (user) {
+        await createCustomRecipe(user.uid, payload);
+      }
       setShowCreateModal(false);
       setNewTitle('');
     } finally {
@@ -480,7 +528,7 @@ export function RecipesExplorer({
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          {user ? (
+          {isAuthenticated ? (
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
@@ -492,7 +540,17 @@ export function RecipesExplorer({
           ) : (
             <button
               type="button"
-              onClick={signInWithGoogle}
+              onClick={() =>
+                openAuthModal({
+                  mode: 'signin',
+                  reason: t('authReasonCreateRecipe'),
+                  redirectTarget: {
+                    section: 'recipes',
+                    recipeCategory: selectedCategory === 'All' ? 'All' : selectedCategory,
+                    recipeId: activeRecipe.id,
+                  },
+                })
+              }
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
             >
               <Bookmark className="w-4 h-4" />
@@ -777,10 +835,14 @@ export function RecipesExplorer({
                 {t('printSheet')}
               </button>
 
-              {isCustomActive && user && (
+              {isCustomActive && isAuthenticated && (
                 <button
                   type="button"
-                  onClick={() => deleteOwnerDocument('customRecipes', activeRecipe.id)}
+                  onClick={() =>
+                    useDemo
+                      ? deleteDemoDocument('customRecipes', activeRecipe.id)
+                      : void deleteOwnerDocument('customRecipes', activeRecipe.id)
+                  }
                   className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-red-700 dark:text-red-400 bg-white dark:bg-slate-800 border border-red-200 dark:border-red-900 rounded-md hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
                   title={t('deleteCustomTitle')}
                 >
